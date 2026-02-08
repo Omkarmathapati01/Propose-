@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuromi Surprise 💜</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #3a0a54, #8e44ad);
+    text-align: center;
+    color: white;
+    margin: 0;
+    padding: 20px;
+}
+
+h1 {
+    margin-bottom: 10px;
+}
+
+#puzzle {
+    width: 330px;
+    height: 330px;
+    margin: 20px auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+}
+
+.tile {
+    width: 105px;
+    height: 105px;
+    background-size: 330px 330px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: 0.3s;
+    box-shadow: 0 0 10px rgba(0,0,0,0.4);
+}
+
+.tile:hover {
+    transform: scale(1.05);
+}
+
+#message {
+    display: none;
+    margin-top: 25px;
+    font-size: 24px;
+    animation: fade 2s ease-in;
+}
+
+@keyframes fade {
+    from {opacity: 0;}
+    to {opacity: 1;}
+}
+
+button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 12px;
+    background: white;
+    color: purple;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🧩 Kuromi Puzzle 💜</h1>
+<p>Solve the puzzle to unlock surprise ✨</p>
+
+<div id="puzzle"></div>
+
+<div id="message">
+    💖 You solved it 💖 <br><br>
+    Just like this puzzle…  
+    You completed something in my heart 🖤  
+    <br><br>
+    Will you stay with me forever? 🌸
+</div>
+
+<button onclick="shuffle()">Shuffle Again</button>
+
+<script>
+const puzzle = document.getElementById("puzzle");
+const size = 3;
+let tiles = [];
+
+// 👉 Your Kuromi Image
+const image = "kuromi.png"; // change name if needed
+
+function createPuzzle() {
+    puzzle.innerHTML = "";
+    tiles = [];
+
+    for (let i = 0; i < size * size; i++) {
+        let tile = document.createElement("div");
+        tile.className = "tile";
+        tile.style.backgroundImage = `url(${image})`;
+
+        let x = i % size;
+        let y = Math.floor(i / size);
+
+        tile.style.backgroundPosition = 
+            `${-x * 110}px ${-y * 110}px`;
+
+        tiles.push(tile);
+    }
+
+    shuffle();
+}
+
+function shuffle() {
+    document.getElementById("message").style.display = "none";
+    puzzle.innerHTML = "";
+
+    let shuffled = [...tiles].sort(() => Math.random() - 0.5);
+
+    shuffled.forEach(tile => {
+        puzzle.appendChild(tile);
+        tile.onclick = () => swap(tile);
+    });
+}
+
+let first = null;
+
+function swap(tile) {
+    if (!first) {
+        first = tile;
+        tile.style.opacity = "0.5";
+    } else {
+        let temp = first.style.backgroundPosition;
+        first.style.backgroundPosition = tile.style.backgroundPosition;
+        tile.style.backgroundPosition = temp;
+
+        first.style.opacity = "1";
+        first = null;
+
+        checkWin();
+    }
+}
+
+function checkWin() {
+    let win = true;
+    let currentTiles = [...puzzle.children];
+
+    currentTiles.forEach((tile, i) => {
+        let correctX = i % size;
+        let correctY = Math.floor(i / size);
+
+        if (tile.style.backgroundPosition !== 
+            `${-correctX * 110}px ${-correctY * 110}px`) {
+            win = false;
+        }
+    });
+
+    if (win) {
+        document.getElementById("message").style.display = "block";
+    }
+}
+
+createPuzzle();
+</script>
+
+</body>
+</html>
